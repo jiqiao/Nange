@@ -11,13 +11,13 @@
       "img": "assets/icons/备料登记.jpg"
     },
     {
-      "name": "优盛打卡",
-      "url": "https://www.pgyer.com/youshengdaka",
-      "version": "1.0",
+      "name": "成型打卡",
+      "url": "https://www.pgyer.com/chengxingdaka",
+      "version": "26.12.21",
       "size": "5.7 MB",
-      "updated": "2026-12-21",
+      "updated": "20 秒前",
       "icon": "fa-solid fa-mobile-screen-button",
-      "img": "assets/icons/优盛打卡.jpg"
+      "img": "assets/icons/成型打卡.jpg"
     }
   ]
 }

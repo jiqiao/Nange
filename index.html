@@ -44,7 +44,7 @@
 			border-radius: 10px;
 			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 			max-width: 80%;
-			max-height: 80%;
+			max-height: 88%;
 			text-align: center;
 			position: relative;
 			color: #333;
@@ -323,6 +323,144 @@
 		.demo-trigger-btn:hover {
 			background: rgba(255,255,255,0.4);
 		}
+
+		/* --- IP 信息查询弹窗 --- */
+		#popup-body .ip-card {
+			width: 380px;
+			max-width: 100%;
+			text-align: left;
+			color: #333;
+		}
+
+		#popup-body .ip-card-title {
+			font-size: 1.1em;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			margin: 0 0 10px;
+			text-align: center;
+		}
+
+		#popup-body .ip-head {
+			padding: 10px 12px;
+			border-radius: 10px;
+			background: rgba(45, 110, 170, 0.08);
+			border: 1px solid rgba(45, 110, 170, 0.18);
+			margin-bottom: 6px;
+		}
+
+		#popup-body .ip-addr {
+			font-family: Consolas, Monaco, "Courier New", monospace;
+			font-size: 1.3em;
+			font-weight: 700;
+			letter-spacing: 0.02em;
+			color: #1a4a72;
+			word-break: break-all;
+		}
+
+		#popup-body .ip-place {
+			margin-top: 4px;
+			font-size: 0.88em;
+			color: #555;
+			word-break: break-word;
+		}
+
+		#popup-body .ip-section {
+			margin-top: 10px;
+		}
+
+		#popup-body .ip-section-title {
+			font-size: 0.78em;
+			font-weight: 700;
+			color: #999;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			margin-bottom: 2px;
+		}
+
+		#popup-body .ip-row {
+			display: flex;
+			gap: 12px;
+			padding: 5px 2px;
+			border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+			font-size: 0.88em;
+			line-height: 1.4;
+		}
+
+		#popup-body .ip-row:last-child {
+			border-bottom: 0;
+		}
+
+		#popup-body .ip-key {
+			flex: 0 0 86px;
+			color: #888;
+		}
+
+		#popup-body .ip-val {
+			flex: 1 1 auto;
+			color: #333;
+			word-break: break-word;
+		}
+
+		#popup-body .ip-ua {
+			padding: 4px 2px;
+			font-size: 0.76em;
+			line-height: 1.5;
+			color: #777;
+			font-family: Consolas, Monaco, "Courier New", monospace;
+			word-break: break-all;
+		}
+
+		#popup-body .ip-source {
+			margin-top: 8px;
+			font-size: 0.76em;
+			color: #aaa;
+			text-align: center;
+		}
+
+		#popup-body .ip-actions {
+			margin-top: 8px;
+			text-align: center;
+		}
+
+		#popup-body .ip-btn {
+			padding: 6px 18px;
+			border: 0;
+			border-radius: 999px;
+			background: #2d6eaa;
+			color: #fff;
+			font-size: 0.86em;
+			font-family: inherit;
+			cursor: pointer;
+			transition: background 0.2s ease-in-out;
+		}
+
+		#popup-body .ip-btn:hover {
+			background: #255a8c;
+		}
+
+		#popup-body .ip-loading {
+			padding: 22px 4px;
+			text-align: center;
+			font-size: 0.92em;
+			color: #666;
+		}
+
+		/* 宽屏时把「网络 / 设备 / 环境」的条目排成两列，避免弹窗又高又要滚动 */
+		@media screen and (min-width: 560px) {
+			#popup-body .ip-card {
+				width: 540px;
+			}
+
+			#popup-body .ip-section {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				column-gap: 20px;
+			}
+
+			#popup-body .ip-section-title {
+				grid-column: 1 / -1;
+			}
+		}
 	</style>
 	<noscript>
 		<link rel="stylesheet" href="assets/css/noscript.css" />
@@ -347,8 +485,8 @@
 					<ul>
 						<li><a href="https://jiqiao.li/" target="_blank" class="icon fa-solid fa-blog" title="每天都是最好的自己"><span
 									class="label">主页</span></a></li>
-						<li><a href="http://api.nange.cn/" target="_blank" rel="noopener" class="icon fa-solid fa-location-dot"
-								title="GeoIP 查询"><span class="label"> IP 信息查询</span></a></li>
+						<li><a rel="noopener" class="icon fa-solid fa-location-dot" style="cursor:pointer;"
+								title="IP 信息查询" onclick="btn_GeoIP()"><span class="label"> IP 信息查询</span></a></li>
 						<li><a target="_blank" rel="noopener" class="icon fa-solid fa-file-lock"
 								title="NAS(已关闭外网访问端口)" onclick="btn_NAS()"><span class="label">NAS</span></a></li>
 						<li><a href="https://cc.ci" target="_blank" rel="noopener" class="icon fa-solid fa-search"
@@ -622,6 +760,301 @@
 					console.error('[APK下载] 读取 ' + APP_CONFIG_URL + ' 失败：', err);
 					renderAppError(err);
 				});
+		}
+
+		// --- IP 信息查询（点击导航图标，弹窗显示当前访问的 IP / 归属地 / 设备环境）---
+		// IP 与归属地要联网：按顺序尝试下面几个允许跨域的公共接口，第一个成功即用，全失败才报错；
+		// 浏览器、系统、屏幕、时区等信息全部由本地 JS 读取，不发任何请求。
+		const IP_PROVIDERS = [
+			{
+				name: 'api.ip.sb',
+				url: 'https://api.ip.sb/geoip',
+				parse: function (d) {
+					if (!d || !d.ip) throw new Error('返回数据无效');
+					return {
+						ip: d.ip,
+						loc: [d.country, d.region, d.city].filter(Boolean).join(' · '),
+						isp: d.isp || d.asn_organization || '',
+						asn: d.asn ? ('AS' + d.asn) : '',
+						tz: d.timezone || ''
+					};
+				}
+			},
+			{
+				name: 'ipapi.co',
+				url: 'https://ipapi.co/json/',
+				parse: function (d) {
+					if (!d || d.error || !d.ip) throw new Error((d && d.reason) || '返回数据无效');
+					return {
+						ip: d.ip,
+						loc: [d.country_name, d.region, d.city].filter(Boolean).join(' · '),
+						isp: d.org || '',
+						asn: d.asn || '',
+						tz: d.timezone || ''
+					};
+				}
+			},
+			{
+				name: 'ipwho.is',
+				url: 'https://ipwho.is/',
+				parse: function (d) {
+					if (!d || d.success === false || !d.ip) throw new Error((d && d.message) || '返回数据无效');
+					const conn = d.connection || {};
+					return {
+						ip: d.ip,
+						loc: [d.country, d.region, d.city].filter(Boolean).join(' · '),
+						isp: conn.isp || conn.org || '',
+						asn: conn.asn ? ('AS' + conn.asn) : '',
+						tz: (d.timezone && d.timezone.id) || ''
+					};
+				}
+			},
+			{
+				name: 'ipify',
+				url: 'https://api.ipify.org?format=json',
+				parse: function (d) {
+					if (!d || !d.ip) throw new Error('返回数据无效');
+					// 兜底接口只给 IP，不给归属地
+					return { ip: d.ip, loc: '', isp: '', asn: '', tz: '' };
+				}
+			}
+		];
+
+		const IP_FETCH_TIMEOUT = 6000;   // 单个接口的超时（毫秒）
+		let ipQueryToken = 0;            // 连续点击时用令牌丢弃旧查询，避免结果错乱
+
+		function ipEl(tag, cls, text) {
+			const node = document.createElement(tag);
+			if (cls) node.className = cls;
+			if (text !== undefined && text !== null) node.textContent = String(text);
+			return node;
+		}
+
+		function fetchJSONTimeout(url, ms) {
+			return new Promise(function (resolve, reject) {
+				let settled = false;
+				const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+				const timer = setTimeout(function () {
+					if (settled) return;
+					settled = true;
+					if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+					reject(new Error('请求超时（' + Math.round(ms / 1000) + ' 秒）'));
+				}, ms);
+				const finish = function (fn, arg) {
+					if (settled) return;
+					settled = true;
+					clearTimeout(timer);
+					fn(arg);
+				};
+				fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+					.then(function (res) {
+						if (!res.ok) throw new Error('HTTP ' + res.status);
+						return res.json();
+					})
+					.then(function (data) { finish(resolve, data); })
+					.catch(function (err) { finish(reject, err); });
+			});
+		}
+
+		// 从 UA 认浏览器：顺序不能乱，Edge/Opera/QQ 的 UA 里都带 Chrome，Chrome 里带 Safari
+		function detectBrowser(ua) {
+			const rules = [
+				['Edge', /Edg(?:e|A|iOS)?\/(\d+)/],
+				['Opera', /OPR\/(\d+)/],
+				['QQ 浏览器', /QQBrowser\/(\d+)/],
+				['UC 浏览器', /UCBrowser\/(\d+)/],
+				['微信内置浏览器', /MicroMessenger\/(\d+)/],
+				['Firefox', /(?:Firefox|FxiOS)\/(\d+)/],
+				['Chrome', /(?:Chrome|CriOS)\/(\d+)/],
+				['Safari', /Version\/(\d+)[\d.]*\s+.*Safari/]
+			];
+			for (let i = 0; i < rules.length; i++) {
+				const m = ua.match(rules[i][1]);
+				if (m) return rules[i][0] + ' ' + m[1];
+			}
+			return '未能识别';
+		}
+
+		function detectOS(ua) {
+			if (/Windows NT 10\.0/.test(ua)) return 'Windows 10 / 11';
+			if (/Windows NT 6\.3/.test(ua)) return 'Windows 8.1';
+			if (/Windows NT 6\.1/.test(ua)) return 'Windows 7';
+			if (/Windows/.test(ua)) return 'Windows';
+			const android = ua.match(/Android\s*([\d.]+)/);
+			if (android) return 'Android ' + android[1];
+			if (/(iPhone|iPad|iPod)/.test(ua)) return 'iOS / iPadOS';
+			if (/Mac OS X/.test(ua)) return 'macOS';
+			if (/CrOS/.test(ua)) return 'ChromeOS';
+			if (/Linux/.test(ua)) return 'Linux';
+			return '未能识别';
+		}
+
+		function detectDeviceType(ua) {
+			if (/iPad|Tablet/i.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua))) return '平板';
+			if (/Mobi|Android|iPhone|iPod/i.test(ua)) return '手机';
+			return '电脑';
+		}
+
+		// 本地能拿到的全部环境信息（不联网）
+		function localEnvInfo() {
+			const ua = navigator.userAgent || '';
+			let tz = '';
+			try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
+
+			const offsetMin = -new Date().getTimezoneOffset();
+			const absMin = Math.abs(offsetMin);
+			const offset = 'UTC' + (offsetMin >= 0 ? '+' : '-') + Math.floor(absMin / 60)
+				+ (absMin % 60 ? ':' + ('0' + (absMin % 60)).slice(-2) : '');
+
+			const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+			const netParts = conn ? [
+				conn.effectiveType || '',
+				conn.downlink ? (conn.downlink + ' Mbps') : '',
+				conn.rtt ? ('RTT ' + conn.rtt + ' ms') : ''
+			].filter(Boolean) : [];
+
+			return {
+				device: [
+					['设备类型', detectDeviceType(ua)],
+					['操作系统', detectOS(ua)],
+					['浏览器', detectBrowser(ua)],
+					['屏幕', screen.width + ' × ' + screen.height + '（缩放 ' + (window.devicePixelRatio || 1) + 'x）'],
+					['窗口', window.innerWidth + ' × ' + window.innerHeight],
+					['触摸屏', ('ontouchstart' in window) ? '支持' : '不支持']
+				],
+				env: [
+					['语言', (navigator.language || '') + ((navigator.languages && navigator.languages.length > 1) ? '（' + navigator.languages.join(', ') + '）' : '')],
+					['时区', tz ? (tz + ' · ' + offset) : offset],
+					['CPU 核心', navigator.hardwareConcurrency ? (navigator.hardwareConcurrency + ' 核') : ''],
+					['内存', navigator.deviceMemory ? (navigator.deviceMemory + ' GB') : ''],
+					['网络类型', netParts.join(' · ')],
+					['Cookie', navigator.cookieEnabled ? '已启用' : '已禁用'],
+					['本地时间', new Date().toLocaleString()],
+					['访问页面', location.hostname || location.pathname]
+				],
+				ua: ua
+			};
+		}
+
+		function renderIPInfo(remote, sourceName) {
+			const body = document.getElementById('popup-body');
+			const popup = document.getElementById('custom-popup');
+			const env = localEnvInfo();
+
+			body.innerHTML = '';
+
+			const card = ipEl('div', 'ip-card');
+			card.appendChild(ipEl('div', 'ip-card-title', 'IP 信息'));
+
+			const head = ipEl('div', 'ip-head');
+			head.appendChild(ipEl('div', 'ip-addr', remote.ip || '未知'));
+			if (remote.loc) head.appendChild(ipEl('div', 'ip-place', remote.loc));
+			card.appendChild(head);
+
+			const addSection = function (title, rows) {
+				const sec = ipEl('div', 'ip-section');
+				const titleNode = ipEl('div', 'ip-section-title', title);
+				let count = 0;
+				const bodyRows = [];
+				rows.forEach(function (pair) {
+					if (!pair[1]) return;
+					const row = ipEl('div', 'ip-row');
+					row.appendChild(ipEl('div', 'ip-key', pair[0]));
+					row.appendChild(ipEl('div', 'ip-val', pair[1]));
+					bodyRows.push(row);
+					count += 1;
+				});
+				if (!count) return;   // 这一组没有可用数据就整组不显示（例如兜底接口只给 IP）
+				sec.appendChild(titleNode);
+				bodyRows.forEach(function (row) { sec.appendChild(row); });
+				card.appendChild(sec);
+			};
+
+			addSection('网络', [
+				['运营商', remote.isp],
+				['ASN', remote.asn],
+				['时区', remote.tz]
+			]);
+			addSection('设备', env.device);
+			addSection('环境', env.env);
+
+			const uaSec = ipEl('div', 'ip-section');
+			uaSec.appendChild(ipEl('div', 'ip-section-title', 'User Agent'));
+			uaSec.appendChild(ipEl('div', 'ip-ua', env.ua));
+			card.appendChild(uaSec);
+
+			if (sourceName) card.appendChild(ipEl('div', 'ip-source', 'IP 数据来源：' + sourceName));
+
+			const actions = ipEl('div', 'ip-actions');
+			const again = ipEl('button', 'ip-btn', '重新查询');
+			again.type = 'button';
+			again.onclick = function () { queryGeoIP(true); };
+			actions.appendChild(again);
+			card.appendChild(actions);
+
+			body.appendChild(card);
+			if (popup) popup.style.display = 'flex';
+		}
+
+		function renderIPError(errors) {
+			const body = document.getElementById('popup-body');
+			const popup = document.getElementById('custom-popup');
+
+			body.innerHTML = '';
+
+			const box = ipEl('div', 'app-error');
+			box.appendChild(ipEl('div', 'app-error-title', 'IP 信息查询失败'));
+			box.appendChild(ipEl('div', 'app-error-detail',
+				errors.length ? ('所有接口都没有返回结果：' + errors.join('；')) : '原因未知'));
+			box.appendChild(ipEl('div', 'app-error-tip',
+				'常见原因：网络或地区访问不到这些公共接口、广告拦截插件拦了请求；'
+				+ '若你是双击 index.html（file:// 协议）打开的，部分浏览器也会限制跨域请求，'
+				+ '请改用本地服务器（tools\\preview-site.cmd）或线上站点再试。'));
+			body.appendChild(box);
+			if (popup) popup.style.display = 'flex';
+		}
+
+		function queryGeoIP(isRetry) {
+			const body = document.getElementById('popup-body');
+			const popup = document.getElementById('custom-popup');
+			if (!body || !popup) return;
+
+			const token = ++ipQueryToken;
+
+			body.innerHTML = '';
+			const card = ipEl('div', 'ip-card');
+			card.appendChild(ipEl('div', 'ip-card-title', 'IP 信息'));
+			card.appendChild(ipEl('div', 'ip-loading', isRetry ? '正在重新查询…' : '正在查询…'));
+			body.appendChild(card);
+			popup.style.display = 'flex';
+
+			const errors = [];
+
+			const tryNext = function (i) {
+				if (token !== ipQueryToken) return;      // 已被更新的一次查询取代
+				if (i >= IP_PROVIDERS.length) {
+					renderIPError(errors);
+					return;
+				}
+				const provider = IP_PROVIDERS[i];
+				fetchJSONTimeout(provider.url, IP_FETCH_TIMEOUT)
+					.then(function (raw) {
+						if (token !== ipQueryToken) return;
+						const data = provider.parse(raw);   // 解析失败会走 catch
+						renderIPInfo(data, provider.name);
+					})
+					.catch(function (err) {
+						if (token !== ipQueryToken) return;
+						errors.push(provider.name + '：' + ((err && err.message) ? err.message : '失败'));
+						tryNext(i + 1);
+					});
+			};
+
+			tryNext(0);
+		}
+
+		function btn_GeoIP() {
+			queryGeoIP(false);
 		}
 	</script>
 	
