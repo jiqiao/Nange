@@ -18,6 +18,15 @@
       "updated": "20 秒前",
       "icon": "fa-solid fa-mobile-screen-button",
       "img": "assets/icons/成型打卡.jpg"
+    },
+    {
+      "name": "水印相机",
+      "url": "https://www.pgyer.com/Qshuiyinxiangji",
+      "version": "1.0",
+      "size": "8.8 MB",
+      "updated": "21 秒前",
+      "icon": "fa-solid fa-mobile-screen-button",
+      "img": "assets/icons/水印相机.jpg"
     }
   ]
 }
