@@ -85,6 +85,226 @@
 			to { opacity: 1; transform: scale(1); }
 		}
 
+		/* --- App 下载列表 --- */
+		#popup-body .app-list-title {
+			font-size: 1.1em;
+			font-weight: 700;
+			color: #333;
+			margin: 0 0 14px;
+			letter-spacing: 0.05em;
+		}
+
+		/* 列表行布局（默认） */
+		#popup-body .app-list {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			width: 320px;
+			max-width: 100%;
+			max-height: 55vh;
+			overflow-y: auto;
+			padding: 2px;
+			margin: 0 auto;
+		}
+
+		#popup-body .app-item {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: 12px;
+			padding: 8px 10px;
+			border: 1px solid transparent;
+			border-bottom: 1px solid transparent;
+			border-radius: 10px;
+			color: #333;
+			text-align: left;
+			text-decoration: none;
+			transition: background 0.2s ease-in-out, border-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+		}
+
+		#popup-body .app-item:hover {
+			background: rgba(0, 0, 0, 0.05);
+			border-color: rgba(0, 0, 0, 0.08);
+			transform: translateY(-1px);
+		}
+
+		#popup-body .app-icon {
+			width: 44px;
+			height: 44px;
+			border-radius: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: #fff;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+			font-size: 21px;
+			color: #4a90d9;
+			overflow: hidden;
+			flex: 0 0 auto;
+		}
+
+		#popup-body .app-icon img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+
+		/* 名称 + 版本/大小/日期的文字区 */
+		#popup-body .app-text {
+			display: flex;
+			flex: 1 1 auto;
+			flex-direction: column;
+			gap: 2px;
+			min-width: 0;
+		}
+
+		#popup-body .app-name {
+			font-size: 13px;
+			font-weight: 600;
+			line-height: 1.3;
+			color: #333;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		#popup-body .app-meta {
+			display: block;
+			font-size: 11px;
+			line-height: 1.35;
+			color: #9aa0a6;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		/* 右侧「下载」小按钮 */
+		#popup-body .app-btn {
+			flex: 0 0 auto;
+			padding: 4px 12px;
+			border-radius: 999px;
+			background: #4a90d9;
+			color: #fff;
+			font-size: 11px;
+			line-height: 1.6;
+			letter-spacing: 0.02em;
+			white-space: nowrap;
+			transition: background 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+		}
+
+		#popup-body .app-item:hover .app-btn {
+			background: #357abd;
+			box-shadow: 0 2px 6px rgba(74, 144, 217, 0.35);
+		}
+
+		#popup-body .app-empty {
+			font-size: 0.95em;
+			color: #888;
+			padding: 12px 0;
+		}
+
+		/* 配置文件读取失败时的错误框：只报错，不显示任何示例数据 */
+		#popup-body .app-error {
+			margin-top: 6px;
+			padding: 12px 14px;
+			border-radius: 8px;
+			background: #fdf1f0;
+			border: 1px solid #f0b7b3;
+			text-align: left;
+			line-height: 1.6;
+			word-break: break-all;
+		}
+
+		#popup-body .app-error-title {
+			font-size: 0.95em;
+			font-weight: bold;
+			color: #b3261e;
+			margin-bottom: 4px;
+		}
+
+		#popup-body .app-error-detail {
+			font-size: 0.82em;
+			color: #8a3b36;
+			margin-bottom: 8px;
+		}
+
+		#popup-body .app-error-tip {
+			font-size: 0.78em;
+			color: #7a6a68;
+		}
+
+		/* 网格布局：给 #popup-body .app-list 加 grid 类即可切换 */
+		#popup-body .app-list.grid {
+			display: grid;
+			width: auto;
+			grid-template-columns: repeat(3, 100px);
+			gap: 12px;
+			justify-content: center;
+			align-content: start;
+		}
+
+		#popup-body .app-list.grid .app-item {
+			flex-direction: column;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 2px;
+			border-radius: 12px;
+			text-align: center;
+		}
+
+		#popup-body .app-list.grid .app-icon {
+			width: 54px;
+			height: 54px;
+			border-radius: 14px;
+			font-size: 26px;
+		}
+
+		#popup-body .app-list.grid .app-text {
+			align-items: center;
+		}
+
+		#popup-body .app-list.grid .app-name {
+			font-size: 12px;
+			font-weight: 400;
+			white-space: normal;
+			word-break: break-word;
+		}
+
+		#popup-body .app-list.grid .app-meta {
+			font-size: 10px;
+			white-space: normal;
+			word-break: break-word;
+		}
+
+		#popup-body .app-list.grid .app-meta > span {
+			display: block;
+		}
+
+		#popup-body .app-list.grid .app-btn {
+			display: none;
+		}
+
+		@media screen and (max-width: 480px) {
+			#popup-body .app-list.grid {
+				grid-template-columns: repeat(2, 100px);
+				gap: 8px;
+			}
+
+			#popup-body .app-list.grid .app-icon {
+				width: 48px;
+				height: 48px;
+				font-size: 22px;
+			}
+
+			#popup-body .app-icon {
+				width: 40px;
+				height: 40px;
+				border-radius: 11px;
+				font-size: 19px;
+			}
+		}
+
 		/* 演示按钮样式 */
 		.demo-trigger-btn {
 			position: fixed;
@@ -133,8 +353,8 @@
 								title="NAS(已关闭外网访问端口)" onclick="btn_NAS()"><span class="label">NAS</span></a></li>
 						<li><a href="https://cc.ci" target="_blank" rel="noopener" class="icon fa-solid fa-search"
 								title="搜索导航"><span class="label">搜索导航</span></a></li>
-						<li><a  target="_blank" rel="noopener" class="icon fa-brands fa-stripe-s"
-								title="捐赠支持"  onclick="btn_SK()"><span class="label">捐赠支持</span></a></li>
+						<li><a  target="_blank" rel="noopener" class="icon brands fa-brands fa-android"
+								title="APK下载"  onclick="btn_App()"><span class="label">APK下载</span></a></li>
 						<li><a href="https://weibo.com/jiqiao" target="_blank" rel="nofollow noopener"
 								class="icon fa-brands fa-weibo" title="关注我的 微博"><span
 									class="label">微博</span></a></li>
@@ -245,9 +465,163 @@
 				showPopup("<strong>NAS</strong><br>群晖勒索病毒中招<br>数据恢复后已关闭外网访问.");
 				//hidePopup();
 		}
-		function btn_SK() {
-				showPopup("https://via.placeholder.com/600x400.png?text=Sample+Image", true);
-				//hidePopup();
+		// --- App 下载列表（数据来自独立配置文件，纯静态托管可用）---
+		// 列表内容在 assets/data/apps.json 里维护，日常更新只改那个文件，本页不用动。
+		// 字段说明：name=显示名称，url=下载地址，img=图标图片地址（优先），icon=备用 Font Awesome 类名
+		const APP_CONFIG_URL = 'assets/data/apps.json';
+
+		// 配置文件读取失败时，弹窗里只显示失败提示，不再显示任何假数据。
+		// （以前这里有一份写死的兜底列表，它会让「改了 apps.json 但页面没变」看起来像正常页面，
+		//   排查成本很高，已按用户要求删除。）
+
+		// 弹窗排版：'list' = 列表行（图标在左、名称+版本在右）；'grid' = 图标网格
+		const APP_LIST_LAYOUT = 'list';
+
+		// 每行右侧按钮上的文案
+		const APP_BTN_LABEL = '下载APK';
+
+		// 把数组渲染成弹窗里的列表
+		function renderAppList(list) {
+			const popup = document.getElementById('custom-popup');
+			const body = document.getElementById('popup-body');
+			if (!popup || !body) return; // 安全检查
+
+			list = Array.isArray(list) ? list : [];
+
+			if (!list.length) {
+				body.innerHTML = '<div class="app-list-title">APK 下载</div>'
+					+ '<div class="app-empty">暂无可下载的 App</div>';
+				popup.style.display = 'flex';
+				return;
+			}
+
+			const isGrid = APP_LIST_LAYOUT === 'grid';
+
+			const items = list.map(function (app) {
+				const name = app.name || '未命名应用';
+
+				// 版本 / 大小 / 更新日期：有哪个显示哪个，都没有则不显示这一块
+				const metaParts = [];
+				let ver = app.version ? String(app.version).trim() : '';
+				if (ver) {
+					if (!/^[vV]/.test(ver)) ver = 'v' + ver; // 1.2.0 → v1.2.0
+					metaParts.push(ver);
+				}
+				if (app.size) metaParts.push(String(app.size).trim());
+				const updated = app.updated || app.date || '';
+				if (updated) metaParts.push(String(updated).trim());
+
+				let metaHtml = '';
+				if (metaParts.length) {
+					metaHtml = isGrid
+						// 网格：每项单独一行，窄列里不会挤成一团
+						? '<span class="app-meta">'
+							+ metaParts.map(function (t) { return '<span>' + t + '</span>'; }).join('')
+							+ '</span>'
+						// 列表：同一行用 · 分隔
+						: '<span class="app-meta">' + metaParts.join(' · ') + '</span>';
+				}
+
+				const tip = name + (metaParts.length ? '（' + metaParts.join(' · ') + '）' : '');
+				const iconHtml = app.img
+					? '<img src="' + app.img + '" alt="' + name + '" loading="lazy" />'
+					: '<i class="' + (app.icon || 'fa-solid fa-cube') + '"></i>';
+				const href = app.url || '#';
+				const external = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+				const textHtml = isGrid
+					? '<span class="app-name">' + name + '</span>' + metaHtml
+					: '<span class="app-text">'
+						+ '<span class="app-name">' + name + '</span>'
+						+ metaHtml
+						+ '</span>';
+
+				return '<a class="app-item" href="' + href + '"' + external + ' title="' + tip + '">'
+					+ '<span class="app-icon">' + iconHtml + '</span>'
+					+ textHtml
+					+ (isGrid ? '' : '<span class="app-btn">' + APP_BTN_LABEL + '</span>')
+					+ '</a>';
+			}).join('');
+
+			body.innerHTML = '<div class="app-list-title">APK 下载</div>'
+				+ '<div class="app-list' + (isGrid ? ' grid' : '') + '">' + items + '</div>';
+			popup.style.display = 'flex';
+		}
+
+		// 读取配置文件失败：只显示失败原因，不显示任何兜底/示例数据
+		function renderAppError(err) {
+			const popup = document.getElementById('custom-popup');
+			const body = document.getElementById('popup-body');
+			if (!popup || !body) return; // 安全检查
+
+			const reason = err && err.message ? err.message : '未知错误';
+			const isFileProtocol = location.protocol === 'file:';
+
+			body.innerHTML = '<div class="app-list-title">APK 下载</div>';
+			const box = document.createElement('div');
+			box.className = 'app-error';
+
+			const title = document.createElement('div');
+			title.className = 'app-error-title';
+			title.textContent = '读取 App 列表失败';
+			box.appendChild(title);
+
+			const detail = document.createElement('div');
+			detail.className = 'app-error-detail';
+			detail.textContent = '读取 ' + APP_CONFIG_URL + ' 时出错：' + reason;
+			box.appendChild(detail);
+
+			const tips = document.createElement('div');
+			tips.className = 'app-error-tip';
+			if (isFileProtocol) {
+				tips.textContent = '当前是直接双击打开 index.html（file:// 协议），浏览器禁止页面脚本读取本地 JSON 文件，'
+					+ '所以一定能看到这个提示，这不是配置写错了。请改用本地服务器打开：双击 tools\\preview-site.cmd，'
+					+ '或直接访问线上站点。';
+			} else {
+				tips.textContent = '请检查 assets/data/apps.json 是否存在、路径是否正确、JSON 语法是否合法'
+					+ '（多余逗号、中文引号、BOM 都会导致解析失败）。';
+			}
+			box.appendChild(tips);
+
+			body.appendChild(box);
+			popup.style.display = 'flex';
+		}
+
+		function btn_App() {
+			const popup = document.getElementById('custom-popup');
+			const body = document.getElementById('popup-body');
+			if (!popup || !body) return; // 安全检查
+
+			// 先开弹窗显示加载态，避免点了没反应
+			body.innerHTML = '<div class="app-list-title">APK 下载</div><div class="app-empty">加载中…</div>';
+			popup.style.display = 'flex';
+
+			// 加时间戳参数，绕过 GitHub Pages CDN 的静态缓存，保证改完配置文件刷新就能看到
+			const bust = APP_CONFIG_URL
+				+ (APP_CONFIG_URL.indexOf('?') === -1 ? '?' : '&')
+				+ '_=' + Date.now();
+
+			fetch(bust, { cache: 'no-store' })
+				.then(function (res) {
+					if (!res.ok) throw new Error('HTTP ' + res.status);
+					return res.json();
+				})
+				.then(function (data) {
+					let list = [];
+					if (Array.isArray(data)) {
+						list = data;                                  // 允许配置直接是一个数组
+					} else if (data && Array.isArray(data.apps)) {
+						list = data.apps;                             // 推荐格式：{ "apps": [...] }
+					} else {
+						throw new Error('apps.json 格式不正确');
+					}
+					renderAppList(list);
+				})
+				.catch(function (err) {
+					// 读取失败：只报错，不显示任何假数据
+					console.error('[APK下载] 读取 ' + APP_CONFIG_URL + ' 失败：', err);
+					renderAppError(err);
+				});
 		}
 	</script>
 	

@@ -1,0 +1,23 @@
+{
+  "_readme": "App 下载列表配置。name=显示名称；url=下载地址（http/https 会在新标签页打开，也可写相对路径）；img=图标图片地址（优先，如 assets/icons/xxx.png）；icon=没有 img 时使用的 Font Awesome 类名；version=版本号（不带 v 会自动补）；size=安装包大小；updated=更新日期（也可写成 date）。version/size/updated 都是可选的，没有就不显示。改完保存即可，无需改 index.html。",
+  "apps": [
+    {
+      "name": "备料登记",
+      "url": "https://www.pgyer.com/beiliaodengji",
+      "version": "12.19.14",
+      "size": "243.9 MB",
+      "updated": "2026-12-20",
+      "icon": "fa-solid fa-mobile-screen-button",
+      "img": "assets/icons/备料登记.jpg"
+    },
+    {
+      "name": "优盛打卡",
+      "url": "https://www.pgyer.com/youshengdaka",
+      "version": "1.0",
+      "size": "5.7 MB",
+      "updated": "2026-12-21",
+      "icon": "fa-solid fa-mobile-screen-button",
+      "img": "assets/icons/优盛打卡.jpg"
+    }
+  ]
+}
